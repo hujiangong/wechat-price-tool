@@ -1,0 +1,187 @@
+<!--publish.wxml-->
+<view class="page-root">
+  <navigation-bar title="发布" back="{{true}}" color="#111827" background="#FFFFFF"></navigation-bar>
+  <scroll-view class="scrollarea" scroll-y type="list">
+    <view class="tabs">
+      <view class="tab {{currentTab === 'product' ? 'active' : ''}}" data-tab="product" bindtap="switchTab">
+        发布商品
+        <view class="tab-line" wx:if="{{currentTab === 'product'}}"></view>
+      </view>
+      <view class="tab {{currentTab === 'quote' ? 'active' : ''}}" data-tab="quote" bindtap="switchTab">
+        发布报价
+        <view class="tab-line" wx:if="{{currentTab === 'quote'}}"></view>
+      </view>
+    </view>
+
+    <view class="form-card" wx:if="{{currentTab === 'product'}}">
+      <view class="form-item">
+        <view class="label">商品名称<text class="required"> *</text></view>
+        <input
+          class="input"
+          placeholder="例如：iPhone 16 Pro"
+          placeholder-class="input-placeholder"
+          value="{{productName}}"
+          bindinput="onProductNameInput"
+          maxlength="60"
+        />
+      </view>
+      <view class="form-item">
+        <view class="label">产品规格<text class="required"> *</text></view>
+        <input
+          class="input"
+          placeholder="例如：256G 国行 原色钛金属"
+          placeholder-class="input-placeholder"
+          value="{{specInput}}"
+          bindinput="onSpecInput"
+          maxlength="200"
+        />
+        <view class="field-hint">多个产品规格请用逗号分隔，例如：256G，512G</view>
+      </view>
+      <view class="form-item">
+        <view class="label">商品分类<text class="required"> *</text></view>
+        <picker mode="selector" range="{{categories}}" value="{{categoryIndex}}" bindchange="onCategoryChange">
+          <view class="picker {{categoryIndex < 0 ? 'placeholder' : ''}}">
+            {{categoryIndex < 0 ? '请选择商品分类' : categories[categoryIndex]}}
+            <text class="picker-arrow">›</text>
+          </view>
+        </picker>
+      </view>
+      <view class="form-item">
+        <view class="label">补充说明<text class="optional">（选填）</text></view>
+        <textarea
+          class="textarea"
+          placeholder="选填，补充你想了解的信息"
+          placeholder-class="input-placeholder"
+          value="{{description}}"
+          bindinput="onDescriptionInput"
+          maxlength="500"
+          auto-height
+        ></textarea>
+      </view>
+      <view class="submit-btn" bindtap="submitProduct" hover-class="submit-btn-hover">发布商品</view>
+    </view>
+
+    <view class="form-card" wx:if="{{currentTab === 'quote'}}">
+      <block wx:if="{{productLocked}}">
+        <view class="form-item">
+          <view class="label">关联商品<text class="optional">（来自商品详情）</text></view>
+          <view class="picker locked">{{productTitles[productIndex]}}</view>
+        </view>
+      </block>
+      <block wx:else>
+        <view class="form-item">
+          <view class="label">商品名称<text class="required"> *</text></view>
+          <input
+            class="input"
+            placeholder="输入商品名称，已有商品会自动联想"
+            placeholder-class="input-placeholder"
+            value="{{quoteProductName}}"
+            bindinput="onQuoteProductNameInput"
+            maxlength="60"
+          />
+          <view class="suggestion-list" wx:if="{{suggestions.length > 0}}">
+            <view
+              class="suggestion-item"
+              wx:for="{{suggestions}}"
+              wx:key="id"
+              data-index="{{item.index}}"
+              bindtap="chooseSuggestion"
+              hover-class="suggestion-hover"
+            >
+              <text class="suggestion-name">{{item.name}}</text>
+              <text class="suggestion-meta">{{item.category}} · {{item.specCount}} 个规格</text>
+            </view>
+          </view>
+        </view>
+      </block>
+      <view class="form-item" wx:if="{{productIndex >= 0}}">
+        <view class="label">产品规格<text class="required"> *</text></view>
+        <picker mode="selector" range="{{specNames}}" value="{{specIndex}}" bindchange="onSpecChange">
+          <view class="picker {{specIndex < 0 ? 'placeholder' : ''}}">
+            {{specIndex < 0 ? '请选择产品规格' : specNames[specIndex]}}
+            <text class="picker-arrow">›</text>
+          </view>
+        </picker>
+      </view>
+      <view class="form-item" wx:else>
+        <view class="label">产品规格<text class="required"> *</text></view>
+        <input
+          class="input"
+          placeholder="请输入产品规格，例如：256G 国行"
+          placeholder-class="input-placeholder"
+          value="{{quoteSpecInput}}"
+          bindinput="onQuoteSpecInput"
+          maxlength="80"
+        />
+      </view>
+      <view class="form-item">
+        <view class="label">选择平台<text class="required"> *</text></view>
+        <picker mode="selector" range="{{platforms}}" value="{{platformIndex}}" bindchange="onPlatformChange">
+          <view class="picker {{platformIndex < 0 ? 'placeholder' : ''}}">
+            {{platformIndex < 0 ? '请选择购买平台' : platforms[platformIndex]}}
+            <text class="picker-arrow">›</text>
+          </view>
+        </picker>
+      </view>
+      <view class="form-item">
+        <view class="label">实际支付金额<text class="required"> *</text></view>
+        <view class="amount-wrap">
+          <text class="yen">￥</text>
+          <input
+            class="amount-input"
+            type="digit"
+            placeholder="0.00"
+            placeholder-class="input-placeholder"
+            value="{{amount}}"
+            bindinput="onAmountInput"
+          />
+        </view>
+      </view>
+      <view class="form-item">
+        <view class="label">使用优惠<text class="optional">（可多选，请填写各项金额）</text></view>
+        <view class="tag-grid">
+          <view
+            class="tag {{item.selected ? 'selected' : ''}}"
+            wx:for="{{discountTags}}"
+            wx:key="name"
+            data-index="{{index}}"
+            bindtap="toggleTag"
+          >{{item.name}}</view>
+        </view>
+        <view class="discount-amount-list" wx:if="{{selectedTagIndexes.length > 0}}">
+          <view class="discount-amount-item" wx:for="{{selectedTagIndexes}}" wx:key="*this">
+            <text class="discount-amount-name">{{discountTags[item].name}}</text>
+            <view class="discount-amount-field">
+              <text class="discount-yen">￥</text>
+              <input
+                class="discount-amount-input"
+                type="digit"
+                placeholder="0"
+                placeholder-class="input-placeholder"
+                value="{{discountTags[item].amount}}"
+                data-index="{{item}}"
+                bindinput="onDiscountAmountInput"
+              />
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="form-item">
+        <view class="label">其他优惠补充<text class="optional">（选填）</text></view>
+        <input
+          class="input"
+          placeholder="选填，如：叠加了会员券"
+          placeholder-class="input-placeholder"
+          value="{{extraDiscount}}"
+          bindinput="onExtraInput"
+          maxlength="100"
+        />
+      </view>
+      <view class="warning">
+        <text class="warning-mark">!</text>
+        <text class="warning-text">温馨提示：请勿填写或上传包含个人信息（如订单号、手机号）的内容</text>
+      </view>
+      <view class="submit-btn" bindtap="submitQuote" hover-class="submit-btn-hover">发布报价</view>
+    </view>
+  </scroll-view>
+</view>

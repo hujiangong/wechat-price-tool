@@ -1,0 +1,91 @@
+<!--index.wxml-->
+<view class="page-root">
+  <navigation-bar title="是好价吗？" back="{{false}}" color="#FFFFFF" background="#2563EB"></navigation-bar>
+  <scroll-view class="scrollarea" scroll-y type="list">
+    <view class="hero">
+      <view class="hero-title">可以买贵的，不能买贵了！</view>
+      <view class="hero-desc">按产品看低价，选产品规格看具体底价</view>
+    </view>
+
+    <view class="search-wrap">
+      <view class="search-box">
+        <view class="search-icon">
+          <view class="magnifier-circle"></view>
+          <view class="magnifier-handle"></view>
+        </view>
+        <input
+          class="search-input"
+          placeholder="搜索产品名称"
+          placeholder-class="search-placeholder"
+          value="{{keyword}}"
+          bindinput="onSearchInput"
+          confirm-type="search"
+        />
+        <view class="clear-btn" wx:if="{{keyword}}" bindtap="clearSearch">×</view>
+      </view>
+    </view>
+
+    <scroll-view class="category-bar" scroll-x>
+      <view
+        class="category-chip {{activeCategory === item ? 'active' : ''}}"
+        wx:for="{{categories}}"
+        wx:key="*this"
+        data-category="{{item}}"
+        bindtap="chooseCategory"
+      >{{item}}</view>
+    </scroll-view>
+
+    <view class="section-head">
+      <view class="section-title">产品底价榜</view>
+      <view class="section-count">{{resultCount}} 款产品</view>
+    </view>
+
+    <view class="empty-state" wx:if="{{resultCount === 0}}">
+      <view class="empty-title">没有找到相关产品</view>
+      <view class="empty-desc">换个关键词或分类试试</view>
+    </view>
+
+    <view class="groups" wx:else>
+      <view class="group" wx:for="{{groups}}" wx:for-item="group" wx:key="category">
+        <view class="group-title">
+          <text>{{group.category}}</text>
+          <text class="group-count">{{group.items.length}} 款</text>
+        </view>
+        <view class="product-card"
+          wx:for="{{group.items}}"
+          wx:for-item="item"
+          wx:key="id"
+          data-id="{{item.id}}"
+          bindtap="goDetail"
+          hover-class="card-hover"
+          hover-stay-time="80"
+        >
+          <view class="card-top">
+            <view class="product-name">{{item.name}}</view>
+            <view class="category-badge">{{item.category}}</view>
+          </view>
+          <view class="spec-line">{{item.specCount}} 个产品规格 · {{item.quoteCount}} 人报价</view>
+          <view class="lowest-spec-line" wx:if="{{item.lowestSpecName}}">
+            <text class="lowest-spec-label">最低价规格</text>
+            <text class="lowest-spec-value"> · {{item.lowestSpecName}}</text>
+          </view>
+          <view class="card-bottom">
+            <view class="price-wrap">
+              <text class="price-label">产品底价</text>
+              <text class="currency">￥</text>
+              <text class="lowest-price">{{item.lowestPrice}}</text>
+            </view>
+            <view class="arrow">›</view>
+          </view>
+          <view class="card-meta">{{item.user}} · {{item.time}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="list-end">— 已展示全部产品 —</view>
+  </scroll-view>
+
+  <view class="fab" bindtap="goPublish" hover-class="fab-hover" aria-role="button" aria-label="发布产品">
+    <text class="fab-plus">+</text>
+  </view>
+</view>

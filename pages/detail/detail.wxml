@@ -1,0 +1,131 @@
+<!--detail.wxml-->
+<view class="page-root">
+  <navigation-bar title="产品详情" back="{{true}}" color="#111827" background="#FFFFFF"></navigation-bar>
+  <scroll-view class="scrollarea" scroll-y>
+    <view class="detail-card">
+      <view class="badge">{{product.category}}</view>
+      <view class="product-name">{{product.name}}</view>
+      <view class="detail-text">{{product.detail}}</view>
+      <view class="detail-meta">
+        <text>{{product.user}}</text>
+        <text class="separator">·</text>
+        <text>{{product.time}}</text>
+        <text class="separator">·</text>
+        <text>{{specs.length}} 个产品规格</text>
+      </view>
+      <view class="lowest-wrap">
+        <view class="lowest-label">产品底价</view>
+        <view class="lowest-price">￥{{lowestPrice}}</view>
+      </view>
+      <view class="lowest-spec-line" wx:if="{{lowestSpecName}}">
+        <text class="lowest-spec-label">最低价规格</text>
+        <text class="lowest-spec-value"> · {{lowestSpecName}}</text>
+      </view>
+    </view>
+
+    <view class="section-head">
+      <view class="section-title">选择产品规格</view>
+      <view class="section-count">默认全选</view>
+    </view>
+
+    <view class="spec-bar" wx:if="{{specOptions.length <= 3}}">
+      <view
+        class="spec-chip {{selectedSpecIndex === index ? 'active' : ''}}"
+        wx:for="{{specOptions}}"
+        wx:key="name"
+        data-index="{{index}}"
+        bindtap="selectSpec"
+        hover-class="spec-chip-hover"
+        hover-stay-time="80"
+      >
+        <view class="spec-chip-name">{{item.name}}</view>
+        <view class="spec-chip-price">{{item.priceText}}</view>
+      </view>
+    </view>
+    <picker wx:else mode="selector" range="{{specNames}}" value="{{selectedSpecIndex}}" bindchange="onSpecPickerChange">
+      <view class="spec-picker">
+        <text class="spec-picker-name">{{selectedSpecName}}</text>
+        <text class="picker-arrow">›</text>
+      </view>
+    </picker>
+
+    <view class="selected-spec-bar" wx:if="{{selectedSpecName}}">
+      <view class="selected-spec-name">{{selectedSpecName}}</view>
+      <view class="selected-spec-price">
+        <text class="selected-spec-label">{{selectedPriceLabel}}</text>
+        <text class="currency-small">￥</text>
+        <text class="selected-spec-value">{{specLowestPrice}}</text>
+      </view>
+    </view>
+
+    <view class="section-head">
+      <view class="section-title">网友报价</view>
+      <view class="section-count">{{filteredQuotes.length}} 条报价</view>
+    </view>
+
+    <view class="filter-bar">
+      <picker mode="selector" range="{{timeRanges}}" value="{{timeRangeIndex}}" bindchange="onTimeRangeChange">
+        <view class="filter-picker">
+          <text>报价时间：{{timeRanges[timeRangeIndex]}}</text>
+          <text class="picker-arrow">›</text>
+        </view>
+      </picker>
+      <view class="custom-date-row" wx:if="{{timeRangeIndex === customIndex}}" bindtap="openCustomDate">
+        <text>{{customDate ? '自定义：' + customDate + '起' : '请选择起始日期'}}</text>
+        <text class="picker-arrow">›</text>
+      </view>
+    </view>
+
+    <view class="quote-list" wx:if="{{filteredQuotes.length > 0}}">
+      <view class="quote-card" wx:for="{{filteredQuotes}}" wx:key="id">
+        <view class="quote-head">
+          <view class="platform">
+            <view class="platform-dot"></view>
+            <text>{{item.platform}}</text>
+          </view>
+          <text class="quote-time">{{item.time}}</text>
+        </view>
+        <view class="price-row">
+          <text class="currency-small">￥</text>
+          <text class="price">{{item.price}}</text>
+          <view class="price-label">实付</view>
+        </view>
+        <view class="discount-row" wx:if="{{item.discountText}}">
+          <text class="discount-label">优惠明细</text>
+          <text class="discount-text">{{item.discountText}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty-state" wx:else>
+      <view class="empty-title">该时间段没有报价</view>
+      <view class="empty-desc">换个时间范围试试，或来报个底价</view>
+    </view>
+
+    <view class="list-end">— 已展示筛选范围内的全部报价 —</view>
+  </scroll-view>
+
+  <view class="bottom-bar">
+    <view class="bottom-btn" bindtap="goPublishQuote" hover-class="bottom-btn-hover">我来报个底价</view>
+  </view>
+
+  <view class="date-mask" wx:if="{{showCustomDate}}" bindtap="closeCustomDate"></view>
+  <view class="date-sheet" wx:if="{{showCustomDate}}">
+    <view class="date-sheet-header">
+      <text class="date-sheet-cancel" bindtap="closeCustomDate">取消</text>
+      <text class="date-sheet-title">选择起始日期</text>
+      <text class="date-sheet-confirm" bindtap="confirmCustomDate">确定</text>
+    </view>
+    <picker-view class="date-picker-view" indicator-style="height: 44px;" value="{{dateValue}}" bindchange="onDateValueChange">
+      <picker-view-column>
+        <view class="date-column-item" wx:for="{{dateYears}}" wx:key="*this">{{item}}年</view>
+      </picker-view-column>
+      <picker-view-column>
+        <view class="date-column-item" wx:for="{{dateMonths}}" wx:key="*this">{{item}}月</view>
+      </picker-view-column>
+      <picker-view-column>
+        <view class="date-column-item" wx:for="{{dateDays}}" wx:key="*this">{{item}}日</view>
+      </picker-view-column>
+    </picker-view>
+  </view>
+</view>

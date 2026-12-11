@@ -1,0 +1,46 @@
+/**app.wxss**/
+page {
+  height: 100vh;
+  background: #F4F6FA;
+  color: #111827;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.page-root {
+  position: relative;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.scrollarea {
+  flex: 1;
+  min-height: 0;
+  overflow-y: hidden;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 32rpx 32rpx 16rpx;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #111827;
+}
+
+.section-count {
+  font-size: 24rpx;
+  color: #9CA3AF;
+}
+
+.list-end {
+  text-align: center;
+  font-size: 22rpx;
+  color: #B6BDC9;
+  padding: 32rpx 0 48rpx;
+}
